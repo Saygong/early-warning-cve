@@ -504,11 +504,12 @@ def group_cves_copilot(candidates):
     prompt = (
         'Analizza il seguente elenco di CVE e raggruppa le vulnerabilità che sono tecnicamente simili e che, soprattutto, possono essere risolte attraverso la stessa strategia di remediation.'
         'Non raggruppare le vulnerabilità esclusivamente perché interessano lo stesso prodotto o condividono lo stesso livello di gravità. I punteggi CVSS, le descrizioni e gli identificativi CVE possono essere differenti.'
-        'Restituisci esclusivamente una stringa interpretabile come oggetto JSON valido contenente un array denominato groups. Ogni gruppo deve includere un group_id univoco, un group_title conciso, un grouping_reason breve e un array record_ids contenente i valori record_id appartenenti a quel gruppo.'
+        'Restituisci esattamente una stringa interpretabile come oggetto JSON valido contenente un array denominato groups. Ogni gruppo deve includere un group_id univoco, un group_title conciso, un grouping_reason breve e un array record_ids contenente i valori record_id appartenenti a quel gruppo.'
         'Ogni record_id presente nel input deve comparire esattamente una volta. Non inventare, modificare o omettere alcun record_id. Il report manterrà gli identificativi CVE originali e i relativi dettagli.'
         'Non includere alcun testo al di fuori del JSON.'
         + json.dumps(records, ensure_ascii=False, separators=(',', ':'))
     )
+    print(f'[?] Data sent to Copilot for grouping: {candidates}')
     return parse_cve_groups(copilot_prompt_response(prompt), candidates)
 
 
@@ -517,7 +518,9 @@ def group_candidates(candidates):
     if not candidates:
         return []
     try:
-        return group_cves_copilot(candidates)
+        result = group_cves_copilot(candidates)
+        print(f'[?] Data returned from Copilot: {result}')
+        return result
     except Exception as exc:
         print(f'[!] CVE grouping failed; reporting CVEs individually: {exc}')
         return [
