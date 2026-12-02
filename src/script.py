@@ -431,6 +431,9 @@ def parse_cve_groups(response, candidates):
     response = response.strip()
     if response.startswith('```'):
         response = re.sub(r'^```(?:json)?\s*|\s*```$', '', response, flags=re.IGNORECASE).strip()
+    
+    print(f'[?] Grouping data returned from Copilot, before parsing: {response}')
+
     result = json.loads(response)
     groups = result.get('groups') if isinstance(result, dict) else None
     if not isinstance(groups, list):
@@ -509,7 +512,7 @@ def group_cves_copilot(candidates):
         'Non includere alcun testo al di fuori del JSON.'
         + json.dumps(records, ensure_ascii=False, separators=(',', ':'))
     )
-    print(f'[?] Data sent to Copilot for grouping: {candidates}')
+    print(f'[?] Grouping data sent to Copilot for grouping: {candidates}')
     return parse_cve_groups(copilot_prompt_response(prompt), candidates)
 
 
@@ -519,7 +522,7 @@ def group_candidates(candidates):
         return []
     try:
         result = group_cves_copilot(candidates)
-        print(f'[?] Data returned from Copilot: {result}')
+        print(f'[?] Grouping data returned from Copilot, after parsing: {result}')
         return result
     except Exception as exc:
         print(f'[!] CVE grouping failed; reporting CVEs individually: {exc}')
